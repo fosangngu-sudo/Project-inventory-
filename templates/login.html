@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Inventory Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { 
+            display: flex; justify-content: center; align-items: center; height: 100vh; 
+            background: linear-gradient(135deg, #1e1e2f 0%, #0f0f1a 100%); color: white;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; max-width: 400px;
+        }
+        h2 { text-align: center; margin-bottom: 24px; font-weight: 600; letter-spacing: 1px; }
+        .input-group { margin-bottom: 20px; }
+        input {
+            width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; color: white;
+            font-size: 16px; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: #6c63ff; background: rgba(255, 255, 255, 0.15); }
+        button {
+            width: 100%; padding: 12px; background: #6c63ff; color: white; border: none;
+            border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        button:hover { background: #5a52e0; transform: translateY(-2px); }
+        .error { color: #ff4d4d; text-align: center; margin-bottom: 15px; font-size: 14px; background: rgba(255, 77, 77, 0.1); padding: 10px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Welcome Back</h2>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="error">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+        <form method="POST" action="/login">
+            <div class="input-group">
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit">Sign In</button>
+        </form>
+    </div>
+</body>
+</html>
