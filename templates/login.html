@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Inventory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #1e1e2f 0%, #0f0f1a 100%); color: white; }
+        .box { background: rgba(255, 255, 255, 0.05); padding: 40px; border-radius: 12px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; margin-bottom: 24px; }
+        input { width: 100%; padding: 12px 15px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; color: white; outline: none; }
+        button { width: 100%; padding: 12px; background: #6c63ff; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #5a52e0; }
+        .link { text-align: center; margin-top: 15px; font-size: 14px; color: #aaa; }
+        .link a { color: #28a745; text-decoration: none; font-weight: bold; }
+        .error { color: #ff4d4d; text-align: center; margin-bottom: 15px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Welcome Back</h2>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}<div class="error">{{ messages[0] }}</div>{% endif %}
+        {% endwith %}
+        <form method="POST" action="/login">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+            <button type="submit">Log In</button>
+        </form>
+        <div class="link">New customer? <a href="/register">Create an account</a></div>
+    </div>
+</body>
+</html>
