@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Orders</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0f0f1a; color: #e0e0e0; padding: 20px; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; background: #1e1e2f; padding: 15px 30px; border-radius: 12px; margin-bottom: 30px; }
+        .navbar h1 { color: #fff; }
+        .nav-links a { color: #b0b0b0; text-decoration: none; margin-left: 20px; }
+        .nav-links a:hover { color: #6c63ff; }
+        table { width: 100%; border-collapse: collapse; background: #1e1e2f; border-radius: 12px; overflow: hidden; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        th { background: rgba(0,0,0,0.2); color: #a0a0a0; text-transform: uppercase; font-size: 12px; }
+        .empty { text-align: center; padding: 30px; color: #888; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Customer Orders</h1>
+        <div class="nav-links">
+            <a href="/">Back to Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.customer_email }}</td>
+                <td>{{ order.item_name }}</td>
+                <td>{{ order.quantity }}</td>
+                <td style="color: #28a745; font-weight: bold;">${{ "%.2f"|format(order.total_price) }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="empty">No orders have been placed yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
