@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>P Inventory System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #f1f5f9; color: #0f172a; }
+
+        .topbar {
+            background: linear-gradient(90deg, #0f2557 0%, #1e3a8a 100%);
+            color: #fff;
+            padding: 14px 22px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: 0 4px 16px rgba(15,37,87,0.25);
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .logo-p {
+            width: 46px; height: 46px; border-radius: 12px;
+            background: #f59e0b; color: #0f2557;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 30px; font-weight: 900; line-height: 1;
+            box-shadow: 0 4px 12px rgba(245,158,11,0.4);
+        }
+        .brand-text h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+        .brand-text small { color: #93c5fd; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .menu-container { position: relative; }
+        .menu-btn {
+            background: rgba(255,255,255,0.12); border: none; color: #fff;
+            font-size: 24px; cursor: pointer; padding: 6px 14px; border-radius: 10px;
+        }
+        .menu-btn:hover { background: rgba(255,255,255,0.22); }
+        .dropdown-menu {
+            display: none; position: absolute; right: 0; top: 50px;
+            background: #fff; min-width: 200px; border-radius: 12px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.2); overflow: hidden; z-index: 100;
+        }
+        .dropdown-menu.active { display: flex; flex-direction: column; }
+        .dropdown-menu a {
+            padding: 12px 16px; text-decoration: none; color: #1e293b;
+            font-size: 14px; font-weight: 600; border-bottom: 1px solid #f1f5f9;
+        }
+        .dropdown-menu a:hover { background: #f8fafc; }
+
+        .main { max-width: 1100px; margin: 0 auto; padding: 24px 18px; }
+        .welcome { margin-bottom: 22px; }
+        .welcome h2 { font-size: 24px; color: #0f2557; font-weight: 800; }
+        .welcome p { color: #64748b; font-size: 14px; margin-top: 4px; }
+
+        .stats {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff; padding: 20px; border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(15,23,42,0.06);
+            border-left: 5px solid #2563eb;
+        }
+        .stat-card.good { border-left-color: #16a34a; }
+        .stat-card.warn { border-left-color: #f59e0b; }
+        .stat-card h4 { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .stat-card .num { font-size: 28px; font-weight: 900; color: #0f2557; }
+
+        .card {
+            background: #fff; padding: 22px; border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(15,23,42,0.06); margin-bottom: 24px;
+        }
+        .card h3 { color: #0f2557; margin-bottom: 16px; font-size: 17px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        .form-grid input {
+            padding: 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 14px; outline: none;
+        }
+        .form-grid input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+        .btn-primary {
+            background: #2563eb; color: #fff; border: none; padding: 12px 18px;
+            border-radius: 10px; font-weight: 800; cursor: pointer; grid-column: span 1;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+        .badge.in { background: #dcfce7; color: #166534; }
+        .badge.low { background: #fef3c7; color: #92400e; }
+        .badge.out { background: #fee2e2; color: #991b1b; }
+        .del-btn {
+            background: #fee2e2; color: #dc2626; border: 1px solid #fecaca;
+            padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
+        }
+        .del-btn:hover { background: #dc2626; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="brand">
+            <div class="logo-p">P</div>
+            <div class="brand-text">
+                <h1>{{ settings.store_name if settings else 'Precious Tech' }}</h1>
+                <small>Inventory System</small>
+            </div>
+        </div>
+        <div class="menu-container">
+            <button class="menu-btn" onclick="toggleMenu()">⋮</button>
+            <div class="dropdown-menu" id="dropdown">
+                <a href="/admin">📊 Dashboard</a>
+                <a href="/">🛍️ Storefront</a>
+                <a href="/orders">📦 Orders</a>
+                <a href="/customers">👥 Customers</a>
+                <a href="/settings">⚙️ Settings</a>
+                <a href="/contact">✉️ Contact</a>
+                <a href="/logout" style="color:#dc2626; font-weight:800;">🚪 Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="welcome">
+            <h2>Administrator Dashboard</h2>
+            <p>Welcome back, {{ current_user.username }} 👋</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card"><h4>Total Products</h4><div class="num">{{ total_products }}</div></div>
+            <div class="stat-card good"><h4>Total Stock</h4><div class="num">{{ total_stock }}</div></div>
+            <div class="stat-card warn"><h4>Low Stock</h4><div class="num">{{ low_stock|length }}</div></div>
+            <div class="stat-card"><h4>Total Orders</h4><div class="num">{{ total_orders }}</div></div>
+            <div class="stat-card good"><h4>Revenue</h4><div class="num">{{ "{:,.0f}".format(total_revenue) }} FCFA</div></div>
+        </div>
+
+        <div class="card">
+            <h3>➕ Add New Product</h3>
+            <form class="form-grid" onsubmit="event.preventDefault(); addItem();">
+                <input id="name" placeholder="Product Name" required>
+                <input id="description" placeholder="Short description">
+                <input id="category" placeholder="Category" value="General">
+                <input id="qty" type="number" placeholder="Quantity" value="0" required>
+                <input id="price" type="number" step="0.01" placeholder="Price (FCFA)" value="0" required>
+                <input id="reorder" type="number" placeholder="Low Stock Threshold" value="5">
+                <button class="btn-primary" type="submit">+ Add Product</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Products That Need Restocking</h3>
+            <table>
+                <thead><tr><th>Product Name</th><th>Quantity</th><th>Threshold</th></tr></thead>
+                <tbody>
+                    {% for i in low_stock %}
+                    <tr><td>{{ i.name }}</td><td style="color:#dc2626; font-weight:800;">{{ i.quantity }}</td><td>{{ i.reorder_level }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center; color:#64748b;">All stock levels are healthy ✅</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>📋 All Products</h3>
+            <table>
+                <thead><tr><th>Name</th><th>Category</th><th>Qty</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="inventory-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu() { document.getElementById('dropdown').classList.toggle('active'); }
+        window.onclick = function(e) {
+            if (!e.target.matches('.menu-btn')) {
+                const d = document.getElementById('dropdown');
+                if (d) d.classList.remove('active');
+            }
+        }
+
+        async function loadItems() {
+            const res = await fetch('/api/items');
+            const items = await res.json();
+            const tbody = document.getElementById('inventory-body');
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">No products yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(i => {
+                const cls = i.status === 'In Stock' ? 'in' : i.status === 'Low Stock' ? 'low' : 'out';
+                return `<tr>
+                    <td><strong>${i.name}</strong><br><small style="color:#64748b">${i.description || ''}</small></td>
+                    <td>${i.category}</td>
+                    <td>${i.quantity}</td>
+                    <td>${i.price.toLocaleString()} FCFA</td>
+                    <td><span class="badge ${cls}">${i.status}</span></td>
+                    <td><button class="del-btn" onclick="deleteItem(${i.id})">Delete</button></td>
+                </tr>`;
+            }).join('');
+        }
+        async function addItem() {
+            const payload = {
+                name: document.getElementById('name').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value || 'General',
+                quantity: parseInt(document.getElementById('qty').value) || 0,
+                price: parseFloat(document.getElementById('price').value) || 0,
+                reorder_level: parseInt(document.getElementById('reorder').value) || 5
+            };
+            if (!payload.name) return alert('Enter product name');
+            await fetch('/api/items', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            window.location.reload();
+        }
+        async function deleteItem(id) {
+            if (!confirm('Delete this product?')) return;
+            await fetch(`/api/items/${id}`, {method: 'DELETE'});
+            window.location.reload();
+        }
+        loadItems();
+    </script>
+</body>
+</html>
