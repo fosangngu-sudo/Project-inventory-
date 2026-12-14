@@ -1,8 +1,0 @@
-Flask==3.0.0
-Flask-SQLAlchemy==3.1.1
-Flask-Login==0.6.3
-openai>=1.55.3
-gunicorn==21.2.0
-requests==2.31.0
-sqlalchemy-libsql==0.1.1
-libsql-experimental==0.0.31
