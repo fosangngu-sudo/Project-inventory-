@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customers</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; color: #1e293b; padding: 25px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .top h1 { color: #0f2557; }
+        .back { color: #2563eb; text-decoration: none; font-weight: 700; }
+        table { width: 100%; background: #fff; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        th, td { padding: 14px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; text-transform: uppercase; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <h1>👥 Registered Customers</h1>
+        <a href="/admin" class="back">← Back to Dashboard</a>
+    </div>
+    <table>
+        <thead><tr><th>#</th><th>Username</th><th>Email</th></tr></thead>
+        <tbody>
+            {% for u in users %}
+            <tr><td>{{ loop.index }}</td><td><strong>{{ u.username }}</strong></td><td>{{ u.email }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align:center; color:#64748b;">No customers yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
