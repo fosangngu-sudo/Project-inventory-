@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; color: #1e293b; display: flex; min-height: 100vh; }
+
+        .sidebar { width: 230px; background: #0f2557; color: #fff; padding: 20px 15px; flex-shrink: 0; }
+        .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 30px; }
+        .brand-box { background: #f59e0b; color: #0f2557; font-weight: 800; padding: 8px 10px; border-radius: 8px; }
+        .brand h2 { font-size: 16px; line-height: 1.2; }
+        .brand small { color: #94a3b8; font-size: 11px; display: block; }
+        .sidebar a { display: block; color: #cbd5e1; text-decoration: none; padding: 12px 14px; border-radius: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+        .sidebar a:hover, .sidebar a.active { background: #2563eb; color: #fff; }
+        .sidebar .logout-link { background: #ef4444; color: #fff; text-align: center; margin-top: 20px; }
+
+        .main { flex: 1; padding: 25px; overflow-x: auto; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .topbar h1 { font-size: 22px; color: #0f2557; }
+        .topbar p { color: #64748b; font-size: 14px; }
+
+        .menu-container { position: relative; }
+        .menu-btn { background: #fff; border: 1px solid #e2e8f0; color: #0f2557; font-size: 22px; cursor: pointer; padding: 6px 12px; border-radius: 8px; }
+        .dropdown-menu { display: none; position: absolute; right: 0; top: 44px; background: #fff; min-width: 180px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); overflow: hidden; z-index: 100; border: 1px solid #e2e8f0; }
+        .dropdown-menu.active { display: flex; flex-direction: column; }
+        .dropdown-menu a { padding: 12px 16px; text-decoration: none; color: #1e293b; font-size: 14px; font-weight: 600; border-bottom: 1px solid #f1f5f9; }
+        .dropdown-menu a:hover { background: #f1f5f9; }
+
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-bottom: 30px; }
+        .stat-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border-left: 4px solid #2563eb; }
+        .stat-card.warn { border-left-color: #f59e0b; }
+        .stat-card.good { border-left-color: #16a34a; }
+        .stat-card h4 { color: #64748b; font-size: 13px; margin-bottom: 8px; }
+        .stat-card .num { font-size: 28px; font-weight: 800; color: #0f2557; }
+
+        .card { background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .card h3 { margin-bottom: 15px; color: #0f2557; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+        .form-grid input { padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+        .form-grid input:focus { border-color: #2563eb; }
+        .btn-primary { background: #2563eb; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #475569; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+        .badge.in { background: #dcfce7; color: #166534; }
+        .badge.low { background: #fef3c7; color: #92400e; }
+        .badge.out { background: #fee2e2; color: #991b1b; }
+        .del-btn { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .del-btn:hover { background: #dc2626; color: #fff; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; display: flex; overflow-x: auto; gap: 8px; padding: 12px; align-items: center; }
+            .brand { margin: 0 10px 0 0; }
+            .sidebar a { margin: 0; white-space: nowrap; padding: 8px 12px; }
+            .sidebar .logout-link { margin: 0; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-box">FF</div>
+            <div><h2>{{ settings.store_name if settings else 'My Inventory' }}</h2><small>Admin Panel</small></div>
+        </div>
+        <a href="/admin" class="active">📊 Dashboard</a>
+        <a href="/">🛍️ Storefront</a>
+        <a href="/orders">📦 Orders ({{ total_orders }})</a>
+        <a href="/customers">👥 Customers</a>
+        <a href="/settings">⚙️ Settings</a>
+        <a href="/contact">✉️ Contact</a>
+        <a href="/logout" class="logout-link">🚪 Logout</a>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div><h1>Administrator Dashboard</h1><p>Welcome back, {{ current_user.username }} 👋</p></div>
+            <div class="menu-container">
+                <button class="menu-btn" onclick="toggleMenu()">⋮</button>
+                <div class="dropdown-menu" id="dropdown">
+                    <a href="/admin">📊 Dashboard</a>
+                    <a href="/">🛍️ Storefront</a>
+                    <a href="/orders">📦 Orders</a>
+                    <a href="/customers">👥 Customers</a>
+                    <a href="/settings">⚙️ Settings</a>
+                    <a href="/contact">✉️ Contact</a>
+                    <a href="/logout" style="color:#dc2626; font-weight:700;">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card"><h4>Total Products</h4><div class="num">{{ total_products }}</div></div>
+            <div class="stat-card good"><h4>Total Stock Quantity</h4><div class="num">{{ total_stock }}</div></div>
+            <div class="stat-card warn"><h4>Low Stock Products</h4><div class="num">{{ low_stock|length }}</div></div>
+            <div class="stat-card"><h4>Total Orders</h4><div class="num">{{ total_orders }}</div></div>
+            <div class="stat-card good"><h4>Total Revenue</h4><div class="num">{{ "{:,.0f}".format(total_revenue) }} FCFA</div></div>
+        </div>
+
+        <div class="card">
+            <h3>➕ Add New Product</h3>
+            <form class="form-grid" onsubmit="event.preventDefault(); addItem();">
+                <input id="name" placeholder="Product Name" required>
+                <input id="description" placeholder="Short description">
+                <input id="category" placeholder="Category (e.g. Laptops)" value="General">
+                <input id="qty" type="number" placeholder="Quantity" value="0" required>
+                <input id="price" type="number" step="0.01" placeholder="Price (FCFA)" value="0" required>
+                <input id="reorder" type="number" placeholder="Low Stock Threshold" value="5">
+                <button class="btn-primary" type="submit">+ Add Product</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>⚠️ Products That Need Restocking (Quantity ≤ Threshold)</h3>
+            <table>
+                <thead><tr><th>Product Name</th><th>Quantity</th><th>Low Stock Threshold</th></tr></thead>
+                <tbody>
+                    {% for i in low_stock %}
+                    <tr><td>{{ i.name }}</td><td style="color:#dc2626; font-weight:700;">{{ i.quantity }}</td><td>{{ i.reorder_level }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align:center; color:#64748b;">All stock levels are healthy ✅</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>📋 All Products</h3>
+            <table>
+                <thead><tr><th>Name</th><th>Category</th><th>Qty</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="inventory-body"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        function toggleMenu() { document.getElementById('dropdown').classList.toggle('active'); }
+        window.onclick = function(e) {
+            if (!e.target.matches('.menu-btn')) {
+                const d = document.getElementById('dropdown');
+                if (d) d.classList.remove('active');
+            }
+        }
+
+        async function loadItems() {
+            const res = await fetch('/api/items');
+            const items = await res.json();
+            const tbody = document.getElementById('inventory-body');
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">No products yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(i => {
+                const cls = i.status === 'In Stock' ? 'in' : i.status === 'Low Stock' ? 'low' : 'out';
+                return `<tr>
+                    <td><strong>${i.name}</strong><br><small style="color:#64748b">${i.description || ''}</small></td>
+                    <td>${i.category}</td>
+                    <td>${i.quantity}</td>
+                    <td>${i.price.toLocaleString()} FCFA</td>
+                    <td><span class="badge ${cls}">${i.status}</span></td>
+                    <td><button class="del-btn" onclick="deleteItem(${i.id})">Delete</button></td>
+                </tr>`;
+            }).join('');
+        }
+        async function addItem() {
+            const payload = {
+                name: document.getElementById('name').value,
+                description: document.getElementById('description').value,
+                category: document.getElementById('category').value || 'General',
+                quantity: parseInt(document.getElementById('qty').value) || 0,
+                price: parseFloat(document.getElementById('price').value) || 0,
+                reorder_level: parseInt(document.getElementById('reorder').value) || 5
+            };
+            if (!payload.name) return alert('Enter product name');
+            await fetch('/api/items', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            window.location.reload();
+        }
+        async function deleteItem(id) {
+            if (!confirm('Delete this product?')) return;
+            await fetch(`/api/items/${id}`, {method: 'DELETE'});
+            window.location.reload();
+        }
+        loadItems();
+    </script>
+</body>
+</html>
