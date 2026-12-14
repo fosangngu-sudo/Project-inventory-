@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contact Us</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f4f7fb; color: #1e293b; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .box { background: #fff; padding: 35px; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); width: 100%; max-width: 460px; }
+        h1 { color: #0f2557; margin-bottom: 8px; }
+        p.sub { color: #64748b; font-size: 14px; margin-bottom: 22px; }
+        input, textarea { width: 100%; padding: 12px 14px; margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; }
+        input:focus, textarea:focus { border-color: #2563eb; }
+        button { width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        #status { margin-top: 14px; text-align: center; font-weight: 600; }
+        .back { display: block; text-align: center; margin-top: 16px; color: #2563eb; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Contact Support</h1>
+        <p class="sub">Send us a message and we'll reply by email.</p>
+        <form id="contactForm">
+            <input id="cname" placeholder="Your Name" required>
+            <input id="cemail" type="email" placeholder="Your Email" required>
+            <textarea id="cmsg" rows="5" placeholder="Type your message..." required></textarea>
+            <button type="submit">Send Message</button>
+        </form>
+        <p id="status"></p>
+        <a href="/" class="back">← Back to Store</a>
+    </div>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const status = document.getElementById('status');
+            status.textContent = 'Sending...';
+            status.style.color = '#64748b';
+            const res = await fetch('/api/contact', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name: document.getElementById('cname').value,
+                    email: document.getElementById('cemail').value,
+                    message: document.getElementById('cmsg').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                status.textContent = data.message || 'Message sent!';
+                status.style.color = 'green';
+                document.getElementById('contactForm').reset();
+            } else {
+                status.textContent = data.error || 'Failed to send';
+                status.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
