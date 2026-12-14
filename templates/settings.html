@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f0f4f8; color: #1e293b; padding: 25px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .top h1 { color: #0f2557; }
+        .back { color: #2563eb; text-decoration: none; font-weight: 700; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 900px; margin: 0 auto; }
+        .card { background: #fff; padding: 25px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .card h2 { color: #0f2557; margin-bottom: 18px; font-size: 18px; }
+        label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 6px; margin-top: 12px; }
+        input { width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+        input:focus { border-color: #2563eb; }
+        button { margin-top: 18px; width: 100%; padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        .flash { background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; margin-bottom: 18px; font-weight: 600; max-width: 900px; margin-left: auto; margin-right: auto; }
+        .danger button { background: #dc2626; }
+        .danger button:hover { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <h1>⚙️ Store Settings</h1>
+        <a href="/admin" class="back">← Back to Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}<div class="flash">{{ messages[0] }}</div>{% endif %}
+    {% endwith %}
+
+    <div class="grid">
+        <div class="card">
+            <h2>🏪 Store Details</h2>
+            <form method="POST" action="/settings">
+                <label>Store Name</label>
+                <input name="store_name" value="{{ settings.store_name }}" required>
+
+                <label>Currency Symbol</label>
+                <input name="currency" value="{{ settings.currency }}" required>
+
+                <label>Default Low Stock Threshold</label>
+                <input name="low_stock_threshold" type="number" value="{{ settings.low_stock_threshold }}" required>
+
+                <label>Contact Phone / WhatsApp</label>
+                <input name="contact_phone" value="{{ settings.contact_phone }}">
+
+                <label>Contact Email</label>
+                <input name="contact_email" type="email" value="{{ settings.contact_email }}">
+
+                <button type="submit">Save Settings</button>
+            </form>
+        </div>
+
+        <div class="card danger">
+            <h2>🔒 Change Admin Password</h2>
+            <form method="POST" action="/change-password">
+                <label>Current Password</label>
+                <input name="old_password" type="password" required>
+
+                <label>New Password</label>
+                <input name="new_password" type="password" required>
+
+                <button type="submit">Update Password</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
